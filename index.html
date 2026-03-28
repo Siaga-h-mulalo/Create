@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>PortfolioForge | Build your professional portfolio</title>
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- html2pdf for PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #f8f9fa;
+      --dark-bg: #121212;
+      --light-bg: #fefefe;
+      --card-light: #ffffff;
+      --card-dark: #1e1e2f;
+      --text-light: #1f2937;
+      --text-dark: #e5e7eb;
+      --border-light: #e2e8f0;
+      --border-dark: #2d2d44;
+      --success: #10b981;
+    }
+    body {
+      transition: background 0.2s, color 0.2s;
+    }
+    body.light-mode {
+      background: var(--light-bg);
+      color: var(--text-light);
+    }
+    body.dark-mode {
+      background: var(--dark-bg);
+      color: var(--text-dark);
+    }
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    /* navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 2rem;
+    }
+    body.dark-mode .navbar {
+      border-bottom-color: var(--border-dark);
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #4361ee, #9c27b0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      background: var(--primary);
+      color: white;
+    }
+    button.outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    body.dark-mode button.outline {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .theme-toggle {
+      background: transparent;
+      font-size: 1.3rem;
+      padding: 0.5rem;
+    }
+    /* builder layout */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 900px) {
+      .builder-grid { grid-template-columns: 1fr; }
+    }
+    .form-panel {
+      background: var(--card-light);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      overflow-y: auto;
+      max-height: 85vh;
+    }
+    body.dark-mode .form-panel {
+      background: var(--card-dark);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .preview-panel {
+      background: var(--card-light);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      position: sticky;
+      top: 1rem;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    body.dark-mode .preview-panel {
+      background: var(--card-dark);
+    }
+    .step-section {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 1rem;
+    }
+    body.dark-mode .step-section {
+      border-bottom-color: var(--border-dark);
+    }
+    .step-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    input, textarea, .skill-tag-input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--border-light);
+      background: white;
+      margin-top: 0.3rem;
+      margin-bottom: 0.8rem;
+    }
+    body.dark-mode input, body.dark-mode textarea {
+      background: #2a2a3a;
+      border-color: var(--border-dark);
+      color: white;
+    }
+    .array-item {
+      background: var(--secondary);
+      padding: 0.8rem;
+      border-radius: 1rem;
+      margin-bottom: 1rem;
+    }
+    .color-preview {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 0.5rem;
+      border: 1px solid #ccc;
+    }
+    .template-card {
+      border: 2px solid transparent;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .template-card.selected {
+      border-color: var(--primary);
+      background: rgba(67, 97, 238, 0.1);
+    }
+    .profile-upload {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .profile-img-preview {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ddd;
+    }
+    .share-link {
+      background: #f0f4ff;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      word-break: break-all;
+    }
+    .alert {
+      padding: 0.8rem;
+      border-radius: 1rem;
+      margin-bottom: 1rem;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 1rem;
+      font-size: 0.8rem;
+    }
+    .flex-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-router-dom@6.8.0/dist/umd/react-router-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+
+<script type="text/babel">
+  // --------------------------------------------------------------
+  // Mock Backend (LocalStorage) — No external DB needed, full demo.
+  // Implements all required features: Auth, portfolio storage, image upload (base64)
+  // --------------------------------------------------------------
+  const STORAGE_USERS = 'portfolioforge_users';
+  const STORAGE_PORTFOLIOS = 'portfolioforge_portfolios';
+  const CURRENT_SESSION = 'portfolioforge_session';
+
+  // Helper: generate id
+  function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+
+  // Auth helpers
+  function getUsers() {
+    const raw = localStorage.getItem(STORAGE_USERS);
+    return raw ? JSON.parse(raw) : [];
+  }
+  function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+
+  function getPortfolios() {
+    const raw = localStorage.getItem(STORAGE_PORTFOLIOS);
+    return raw ? JSON.parse(raw) : [];
+  }
+  function savePortfolios(portfolios) { localStorage.setItem(STORAGE_PORTFOLIOS, JSON.stringify(portfolios)); }
+
+  function registerUser(email, password, fullName) {
+    const users = getUsers();
+    if (users.find(u => u.email === email)) throw new Error('User already exists');
+    const newUser = { id: generateId(), email, password, fullName };
+    users.push(newUser);
+    saveUsers(users);
+    return { id: newUser.id, email, fullName };
+  }
+
+  function loginUser(email, password) {
+    const users = getUsers();
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) throw new Error('Invalid credentials');
+    const session = { userId: user.id, email: user.email, fullName: user.fullName };
+    localStorage.setItem(CURRENT_SESSION, JSON.stringify(session));
+    return session;
+  }
+
+  function getCurrentUser() {
+    const raw = localStorage.getItem(CURRENT_SESSION);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  function logout() { localStorage.removeItem(CURRENT_SESSION); }
+
+  function getPortfolioByUserId(userId) {
+    const portfolios = getPortfolios();
+    return portfolios.find(p => p.userId === userId) || null;
+  }
+
+  function savePortfolio(portfolioData) {
+    const portfolios = getPortfolios();
+    const idx = portfolios.findIndex(p => p.userId === portfolioData.userId);
+    if (idx !== -1) portfolios[idx] = portfolioData;
+    else portfolios.push(portfolioData);
+    savePortfolios(portfolios);
+    return portfolioData;
+  }
+
+  // ---------- React App ----------
+  const { useState, useEffect, createContext, useContext, useMemo } = React;
+  const { HashRouter: BrowserRouter, Routes, Route } = ReactRouterDOM;
+
+  // Context
+  const AuthContext = createContext(null);
+  const PortfolioContext = createContext(null);
+
+  // Theme modes (app UI)
+  const ThemeContext = createContext({ mode: 'light', setMode: () => {} });
+
+  function App() {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [themeMode, setThemeMode] = useState(localStorage.getItem('appTheme') || 'light');
+    useEffect(() => {
+      const current = getCurrentUser();
+      if (current) setUser(current);
+      setLoading(false);
+    }, []);
+    useEffect(() => {
+      document.body.className = themeMode === 'light' ? 'light-mode' : 'dark-mode';
+      localStorage.setItem('appTheme', themeMode);
+    }, [themeMode]);
+    if (loading) return <div className="app-container">Loading...</div>;
+    return (
+      <ThemeContext.Provider value={{ mode: themeMode, setMode: setThemeMode }}>
+        <AuthContext.Provider value={{ user, setUser, login: (email, pwd) => {
+          const sess = loginUser(email, pwd);
+          setUser(sess);
+        }, register: (email, pwd, name) => {
+          const newUser = registerUser(email, pwd, name);
+          const sess = loginUser(email, pwd);
+          setUser(sess);
+        }, logout: () => { logout(); setUser(null); } }}>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<HomeRouter />} />
+              <Route path="/builder" element={<Builder />} />
+              <Route path="/templates" element={<TemplateSelector />} />
+              <Route path="/publish" element={<PublishView />} />
+              <Route path="/portfolio/:userId" element={<PublicPortfolio />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthContext.Provider>
+      </ThemeContext.Provider>
+    );
+  }
+
+  function HomeRouter() {
+    const { user, logout: signOut } = useContext(AuthContext);
+    const navigate = useNavigate();
+    useEffect(() => {
+      if (user) navigate('/builder');
+    }, [user]);
+    return !user ? <AuthPage /> : null;
+  }
+
+  function AuthPage() {
+    const [isLogin, setIsLogin] = useState(true);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [fullName, setFullName] = useState('');
+    const [error, setError] = useState('');
+    const { login, register } = useContext(AuthContext);
+    const navigate = useNavigate();
+    const handleSubmit = (e) => {
+      e.preventDefault();
+      try {
+        if (isLogin) {
+          login(email, password);
+        } else {
+          if (!fullName.trim()) throw new Error('Full name required');
+          register(email, password, fullName);
+        }
+        navigate('/builder');
+      } catch (err) { setError(err.message); }
+    };
+    return (
+      <div className="app-container" style={{ maxWidth: '500px', margin: '3rem auto' }}>
+        <h1 style={{ textAlign: 'center' }}>✨ PortfolioForge</h1>
+        <div className="form-panel" style={{ marginTop: '2rem' }}>
+          <h2>{isLogin ? 'Login' : 'Register'}</h2>
+          {error && <div className="alert">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            {!isLogin && <input type="text" placeholder="Full Name" value={fullName} onChange={e => setFullName(e.target.value)} required />}
+            <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+            <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="submit">{isLogin ? 'Login' : 'Create Account'}</button>
+            <p style={{ marginTop: '1rem', cursor: 'pointer', color: 'var(--primary)' }} onClick={() => setIsLogin(!isLogin)}>
+              {isLogin ? "Don't have an account? Register" : 'Already have an account? Login'}
+            </p>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // default empty portfolio
+  const emptyPortfolio = {
+    fullName: '',
+    bio: '',
+    skills: [],
+    education: [],
+    projects: [],
+    workExperience: [],
+    contact: { email: '', phone: '', linkedin: '', github: '' },
+    profilePicture: null,
+    colorTheme: '#4361ee',
+    selectedTemplate: 'template1', // template1,2,3
+    isPublished: false,
+    publishedTemplate: 'template1'
+  };
+
+  function Builder() {
+    const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
+    const [portfolio, setPortfolio] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [publishError, setPublishError] = useState('');
+    const { mode } = useContext(ThemeContext);
+    
+    useEffect(() => {
+      if (!user) { navigate('/'); return; }
+      const existing = getPortfolioByUserId(user.userId);
+      if (existing) setPortfolio(existing);
+      else setPortfolio({ ...emptyPortfolio, userId: user.userId, fullName: user.fullName || '' });
+      setLoading(false);
+    }, [user]);
+    
+    const updatePortfolio = (updates) => {
+      const updated = { ...portfolio, ...updates };
+      setPortfolio(updated);
+      savePortfolio(updated);
+    };
+
+    const addArrayItem = (field, newItem) => {
+      updatePortfolio({ [field]: [...(portfolio[field] || []), newItem] });
+    };
+    const removeArrayItem = (field, index) => {
+      const arr = [...portfolio[field]];
+      arr.splice(index,1);
+      updatePortfolio({ [field]: arr });
+    };
+
+    const handleProfileUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        updatePortfolio({ profilePicture: reader.result });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const canPublish = () => {
+      if (!portfolio.profilePicture) return "Profile picture is required before publishing.";
+      if (!portfolio.fullName) return "Full name required.";
+      if (!portfolio.bio) return "Bio required.";
+      return null;
+    };
+
+    const goToTemplates = () => {
+      const err = canPublish();
+      if (err) { setPublishError(err); return; }
+      navigate('/templates');
+    };
+
+    if (loading) return <div>Loading builder...</div>;
+    return (
+      <div className="app-container">
+        <NavbarInside />
+        {publishError && <div className="alert">{publishError}</div>}
+        <div className="builder-grid">
+          <div className="form-panel">
+            <h2><i className="fas fa-pen-fancy"></i> Portfolio Builder</h2>
+            {/* Full Name */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-user"></i> Full name</div>
+              <input value={portfolio.fullName} onChange={e => updatePortfolio({ fullName: e.target.value })} placeholder="John Doe" />
+            </div>
+            {/* Bio */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-align-left"></i> Bio</div>
+              <textarea rows="3" value={portfolio.bio} onChange={e => updatePortfolio({ bio: e.target.value })} placeholder="Creative developer..."></textarea>
+            </div>
+            {/* Skills */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-code"></i> Skills</div>
+              <div style={{display:'flex', gap:'0.5rem'}}><input id="skillInput" placeholder="React, Python..." /><button onClick={() => { const inp = document.getElementById('skillInput'); if(inp.value.trim()) addArrayItem('skills', inp.value.trim()); inp.value=''; }}>Add</button></div>
+              {portfolio.skills.map((s,i)=> <span key={i} style={{background:'#4361ee20', padding:'0.3rem 0.8rem', borderRadius:'2rem', margin:'0.2rem', display:'inline-block'}}>{s} <i className="fas fa-times" style={{marginLeft:'0.5rem', cursor:'pointer'}} onClick={()=>removeArrayItem('skills',i)}></i></span>)}
+            </div>
+            {/* Education */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-graduation-cap"></i> Education</div>
+              <EducationEditor items={portfolio.education} onAdd={(e)=>addArrayItem('education', e)} onRemove={(idx)=>removeArrayItem('education', idx)} />
+            </div>
+            {/* Projects */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-project-diagram"></i> Projects</div>
+              <ProjectEditor items={portfolio.projects} onAdd={(p)=>addArrayItem('projects', p)} onRemove={(idx)=>removeArrayItem('projects', idx)} />
+            </div>
+            {/* Work Experience */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-briefcase"></i> Work Experience</div>
+              <WorkEditor items={portfolio.workExperience} onAdd={(w)=>addArrayItem('workExperience', w)} onRemove={(idx)=>removeArrayItem('workExperience', idx)} />
+            </div>
+            {/* Contact */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-address-card"></i> Contact</div>
+              <input placeholder="Email" value={portfolio.contact?.email || ''} onChange={e=>updatePortfolio({contact:{...portfolio.contact, email:e.target.value}})} />
+              <input placeholder="Phone" value={portfolio.contact?.phone || ''} onChange={e=>updatePortfolio({contact:{...portfolio.contact, phone:e.target.value}})} />
+              <input placeholder="LinkedIn URL" value={portfolio.contact?.linkedin || ''} onChange={e=>updatePortfolio({contact:{...portfolio.contact, linkedin:e.target.value}})} />
+              <input placeholder="GitHub URL" value={portfolio.contact?.github || ''} onChange={e=>updatePortfolio({contact:{...portfolio.contact, github:e.target.value}})} />
+            </div>
+            {/* Profile Picture */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-camera"></i> Profile Picture (required)</div>
+              <div className="profile-upload">
+                {portfolio.profilePicture && <img src={portfolio.profilePicture} className="profile-img-preview" />}
+                <input type="file" accept="image/*" onChange={handleProfileUpload} />
+              </div>
+            </div>
+            {/* Color Theme */}
+            <div className="step-section"><div className="step-title"><i className="fas fa-palette"></i> Portfolio Color</div>
+              <input type="color" value={portfolio.colorTheme || '#4361ee'} onChange={e=>updatePortfolio({colorTheme:e.target.value})} />
+              <span className="color-preview" style={{backgroundColor: portfolio.colorTheme}}></span>
+            </div>
+            <div className="flex-btns">
+              <button onClick={goToTemplates}>✨ Preview 3 Templates & Select Final</button>
+            </div>
+          </div>
+          <div className="preview-panel">
+            <h3>📱 Real-time Preview</h3>
+            <div style={{marginTop:'1rem'}}>
+              <PortfolioPreview data={portfolio} templateId={portfolio.selectedTemplate || 'template1'} colorTheme={portfolio.colorTheme} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Sub-Editors
+  function EducationEditor({ items, onAdd, onRemove }) {
+    const [degree, setDegree] = useState(''); const [institution, setInstitution] = useState('');
+    const add = () => { if(degree && institution) { onAdd({degree, institution}); setDegree(''); setInstitution(''); } };
+    return (<div>{items.map((e,i)=> <div key={i} className="array-item">{e.degree} @ {e.institution} <i className="fas fa-trash" style={{float:'right', cursor:'pointer'}} onClick={()=>onRemove(i)}></i></div>)}
+    <input placeholder="Degree" value={degree} onChange={e=>setDegree(e.target.value)} /><input placeholder="Institution" value={institution} onChange={e=>setInstitution(e.target.value)} /><button onClick={add}>Add Education</button></div>);
+  }
+  function ProjectEditor({ items, onAdd, onRemove }) {
+    const [title, setTitle] = useState(''); const [desc, setDesc] = useState(''); const [link, setLink] = useState('');
+    const add = () => { if(title && desc) { onAdd({title, description: desc, link}); setTitle(''); setDesc(''); setLink(''); } };
+    return (<div>{items.map((p,i)=> <div key={i} className="array-item"><b>{p.title}</b><br/>{p.description}<br/><a href={p.link} target="_blank">{p.link}</a> <i className="fas fa-trash" style={{float:'right'}} onClick={()=>onRemove(i)}></i></div>)}
+    <input placeholder="Project Title" value={title} onChange={e=>setTitle(e.target.value)} /><textarea placeholder="Description" value={desc} onChange={e=>setDesc(e.target.value)}/><input placeholder="Link" value={link} onChange={e=>setLink(e.target.value)}/><button onClick={add}>Add Project</button></div>);
+  }
+  function WorkEditor({ items, onAdd, onRemove }) {
+    const [role, setRole] = useState(''); const [company, setCompany] = useState(''); const [duration, setDuration] = useState('');
+    const add = () => { if(role && company) { onAdd({role, company, duration}); setRole(''); setCompany(''); setDuration(''); } };
+    return (<div>{items.map((w,i)=> <div key={i} className="array-item">{w.role} at {w.company} ({w.duration}) <i className="fas fa-trash" style={{float:'right'}} onClick={()=>onRemove(i)}></i></div>)}
+    <input placeholder="Role" value={role} onChange={e=>setRole(e.target.value)} /><input placeholder="Company" value={company} onChange={e=>setCompany(e.target.value)} /><input placeholder="Duration (e.g. 2022-2024)" value={duration} onChange={e=>setDuration(e.target.value)}/><button onClick={add}>Add Experience</button></div>);
+  }
+
+  // Three different templates
+  function Template1({ data, colorTheme }) { return (<div style={{fontFamily:'Inter'}}><div style={{textAlign:'center'}}>{data.profilePicture && <img src={data.profilePicture} style={{width:'120px',height:'120px',borderRadius:'50%',objectFit:'cover', border:`4px solid ${colorTheme}`}} />}<h1 style={{color:colorTheme}}>{data.fullName}</h1><p>{data.bio}</p></div><hr/><h3>Skills</h3><div style={{display:'flex',flexWrap:'wrap'}}>{data.skills.map(s=><span style={{background:colorTheme+'20', padding:'5px 12px', borderRadius:'20px', margin:'5px'}}>{s}</span>)}</div><h3>Education</h3><ul>{data.education.map(e=><li>{e.degree} - {e.institution}</li>)}</ul><h3>Projects</h3>{data.projects.map(p=><div><b>{p.title}</b><p>{p.description}</p><a href={p.link}>{p.link}</a></div>)}<h3>Work</h3>{data.workExperience.map(w=><div><b>{w.role}</b> @ {w.company} ({w.duration})</div>)}<h3>Contact</h3><p>📧 {data.contact?.email}</p><p>📞 {data.contact?.phone}</p><p>🔗 {data.contact?.linkedin}</p></div>);}
+  function Template2({ data, colorTheme }) { return (<div style={{display:'grid', gridTemplateColumns:'1fr 2fr', gap:'1rem'}}><div><div style={{background:colorTheme+'10', padding:'1rem', borderRadius:'1rem', textAlign:'center'}}>{data.profilePicture && <img src={data.profilePicture} style={{width:'100%',borderRadius:'1rem'}} />}<h2>{data.fullName}</h2><p>{data.bio}</p><hr/><h4>Skills</h4>{data.skills.map(s=><div>✔ {s}</div>)}<h4>Contact</h4><p>{data.contact?.email}</p></div><div><h3>Experience</h3>{data.workExperience.map(w=><div><b>{w.role}</b> {w.company}</div>)}<h3>Education</h3>{data.education.map(e=><div>{e.degree}, {e.institution}</div>)}<h3>Projects</h3>{data.projects.map(p=><div><b>{p.title}</b><br/>{p.description}</div>)}</div></div>);}
+  function Template3({ data, colorTheme }) { return (<div><div style={{background:colorTheme, padding:'2rem', color:'white', textAlign:'center'}}><img src={data.profilePicture} style={{width:'100px',borderRadius:'50%',border:'3px solid white'}} /><h1>{data.fullName}</h1><p>{data.bio}</p></div><div style={{padding:'1rem'}}><h3 style={{borderLeft:`4px solid ${colorTheme}`, paddingLeft:'1rem'}}>Skills</h3><div style={{display:'flex',flexWrap:'wrap'}}>{data.skills.map(s=><span style={{margin:'5px', background:'#eee', padding:'0.2rem 1rem', borderRadius:'20px'}}>{s}</span>)}</div><h3>Work</h3>{data.workExperience.map(w=><div><b>{w.role}</b> - {w.company}</div>)}<h3>Projects</h3>{data.projects.map(p=><div><b>{p.title}</b> : {p.description}</div>)}<h3>Contact: {data.contact?.email}</h3></div></div>);}
+
+  function PortfolioPreview({ data, templateId, colorTheme }) {
+    if (!data) return <div>loading</div>;
+    const mergedTheme = colorTheme || '#4361ee';
+    if (templateId === 'template1') return <Template1 data={data} colorTheme={mergedTheme} />;
+    if (templateId === 'template2') return <Template2 data={data} colorTheme={mergedTheme} />;
+    return <Template3 data={data} colorTheme={mergedTheme} />;
+  }
+
+  function TemplateSelector() {
+    const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
+    const [portfolio, setPortfolio] = useState(null);
+    const [selected, setSelected] = useState('template1');
+    useEffect(()=>{ if(user) setPortfolio(getPortfolioByUserId(user.userId)); else navigate('/'); }, [user]);
+    if(!portfolio) return <div>Loading...</div>;
+    const templates = ['template1','template2','template3'];
+    const selectAndPublish = () => {
+      const updated = { ...portfolio, selectedTemplate: selected, isPublished: true, publishedTemplate: selected };
+      savePortfolio(updated);
+      navigate('/publish');
+    };
+    return (<div className="app-container"><NavbarInside /><h2>🎨 Choose Your Final Design</h2><p>Preview all 3 layouts, select ONE to publish.</p>{templates.map(t => (<div key={t} className={`template-card ${selected===t?'selected':''}`} onClick={()=>setSelected(t)}><h4>{t.toUpperCase()}</h4><div style={{border:'1px solid #ccc', borderRadius:'1rem', padding:'1rem', maxHeight:'400px', overflow:'auto'}}><PortfolioPreview data={portfolio} templateId={t} colorTheme={portfolio.colorTheme} /></div></div>))}<div className="flex-btns"><button onClick={selectAndPublish}>✅ Publish Selected Design</button><button className="outline" onClick={()=>navigate('/builder')}>Back to Editor</button></div></div>);
+  }
+
+  function PublishView() {
+    const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
+    const [portfolio, setPortfolio] = useState(null);
+    useEffect(()=>{ if(user) setPortfolio(getPortfolioByUserId(user.userId)); else navigate('/'); }, [user]);
+    if(!portfolio || !portfolio.isPublished) return <div>No published portfolio. Go to templates first.</div>;
+    const publicUrl = `${window.location.origin}/portfolio/${user.userId}`;
+    const downloadPDF = () => {
+      const element = document.getElementById('pdf-portfolio-content');
+      html2pdf().from(element).set({ margin: 0.5, filename: `${portfolio.fullName}_portfolio.pdf` }).save();
+    };
+    return (<div className="app-container"><NavbarInside /><h2>✅ Portfolio Published!</h2><div className="share-link"><strong>Public Link:</strong> <a href={publicUrl} target="_blank">{publicUrl}</a></div><button onClick={()=>navigator.clipboard.writeText(publicUrl)}>📋 Copy Link</button><button onClick={downloadPDF} style={{marginLeft:'1rem'}}>📄 Download PDF</button><div id="pdf-portfolio-content" style={{marginTop:'2rem', background:'white', color:'black', padding:'2rem', borderRadius:'1rem'}}><PortfolioPreview data={portfolio} templateId={portfolio.publishedTemplate} colorTheme={portfolio.colorTheme} /></div><button className="outline" onClick={()=>navigate('/builder')}>Edit Portfolio</button></div>);
+  }
+
+  function PublicPortfolio() {
+    const { userId } = useParams();
+    const [portfolio, setPortfolio] = useState(null);
+    useEffect(()=>{
+      const portfolios = getPortfolios();
+      const found = portfolios.find(p => p.userId === userId && p.isPublished === true);
+      setPortfolio(found);
+    }, [userId]);
+    if(!portfolio) return <div className="app-container"><h2>Portfolio not found or not published</h2></div>;
+    return (<div className="app-container" style={{maxWidth:'1000px'}}><PortfolioPreview data={portfolio} templateId={portfolio.publishedTemplate} colorTheme={portfolio.colorTheme} /></div>);
+  }
+
+  function NavbarInside() {
+    const { user, logout } = useContext(AuthContext);
+    const navigate = useNavigate();
+    const { mode, setMode } = useContext(ThemeContext);
+    return (<div className="navbar"><div className="logo">PortfolioForge</div><div className="nav-buttons"><button className="theme-toggle" onClick={()=>setMode(mode==='light'?'dark':'light')}><i className={`fas fa-${mode==='light'?'moon':'sun'}`}></i></button><button onClick={()=>navigate('/builder')}>Builder</button><button onClick={()=>navigate('/templates')}>Templates</button><button onClick={()=>{ if(user) navigate(`/portfolio/${user.userId}`)}}>Public View</button><button onClick={()=>{ logout(); navigate('/'); }}>Logout</button></div></div>);
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
